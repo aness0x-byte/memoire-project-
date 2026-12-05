@@ -6,31 +6,26 @@ A monorepo for the **Memoire Project** (Freelance Marketplace Platform connectin
 
 ```text
 memoire-project-/
-├── frontend/     # Web client application
-├── backend/      # REST/API server and business logic
-├── database/     # Database schemas, migrations, and seed scripts
+├── .github/      # Pull Request & Issue templates
+├── frontend/     # Web client application (P1)
+├── backend/      # REST/API server and business logic (P2)
+├── database/     # Database schemas, migrations, and seed scripts (P3)
 ├── docs/         # Architecture, UML diagrams, and project documentation
+├── .gitignore    # Ignored files and dependencies
 ├── CHANGELOG.md  # Version history and notable changes
 └── README.md     # Project overview and setup guide
 ```
 
-## Folders Overview
+## Team Roles
 
-- **`frontend/`** — Client-side user interface for students, companies, and admins.
-- **`backend/`** — Backend services, authentication, task/contract workflows, payments, and moderation APIs.
-- **`database/`** — Relational/database schema definitions, migrations, and seed data.
-- **`docs/`** — System design documents, UML diagrams, API specifications, and thesis documentation.
+- **P1** — Frontend (`frontend/`)
+- **P2** — Backend (`backend/`)
+- **P3** — Database (`database/`)
 
-## Workflow & Project Management
+## Git & GitHub Workflow Rules
 
-Project tasks are tracked on **GitHub Projects** using the following columns:
-
-- **Backlog** — Planned features and tasks
-- **This Week** — Tasks prioritized for the current week
-- **In Progress** — Active development
-- **Review** — Ready for code review / testing
-- **Done** — Completed tasks
-
-## Changelog
-
-See [CHANGELOG.md](./CHANGELOG.md) for a record of all notable changes.
+- **No direct pushes to `main`** — `main` is protected.
+- **Feature branches** — Work on each feature in an independent branch named `feature/<feature-name>` (or `fix/<bug-name>`).
+- **Pull Requests & Peer Review** — Every branch must be merged into `main` via a Pull Request reviewed and approved by another team member.
+- **GitHub Projects Board** — Track tasks across `Backlog` → `This Week` → `In Progress` → `Review` → `Done`.
+- **Issues & Weekly Milestones** — Log bugs and tasks in GitHub Issues assigned to weekly milestones, and update [CHANGELOG.md](./CHANGELOG.md) at the end of each week.
