@@ -1,8 +1,8 @@
 {
   "info": {
     "_postman_id": "a7b6c5d4-1122-4333-8444-556677889900",
-    "name": "Memoire Project - Freelance Marketplace API",
-    "description": "Complete Postman collection for the Memoire Project REST API (students, companies, and administrators). All responses follow the unified { success, data, message } contract.",
+    "name": "Memoire Project (StudentHub) - Concierge Marketplace API",
+    "description": "Complete Postman v2.1 collection for the StudentHub Admin-Mediated Concierge Micro-Tasking Marketplace (Students, Companies, and Super-Admin Broker). All responses follow the unified { success, data, message } contract.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -19,16 +19,12 @@
     { "key": "baseUrl", "value": "http://localhost:5000", "type": "string" },
     { "key": "accessToken", "value": "", "type": "string" },
     { "key": "refreshToken", "value": "", "type": "string" },
-    { "key": "userId", "value": "usr_01", "type": "string" },
     { "key": "studentId", "value": "stu_01", "type": "string" },
     { "key": "companyId", "value": "cmp_01", "type": "string" },
-    { "key": "projectId", "value": "prj_01", "type": "string" },
     { "key": "proposalId", "value": "prp_01", "type": "string" },
-    { "key": "contractId", "value": "ctr_01", "type": "string" },
-    { "key": "milestoneId", "value": "mls_01", "type": "string" },
-    { "key": "conversationId", "value": "cnv_01", "type": "string" },
-    { "key": "notificationId", "value": "ntf_01", "type": "string" },
-    { "key": "reportId", "value": "rep_01", "type": "string" }
+    { "key": "taskId", "value": "tsk_01", "type": "string" },
+    { "key": "applicationId", "value": "app_01", "type": "string" },
+    { "key": "dealId", "value": "deal_01", "type": "string" }
   ],
   "item": [
     {
@@ -63,14 +59,14 @@
       "name": "2. Authentication",
       "item": [
         {
-          "name": "Register Account",
+          "name": "Register Account (Student or Company)",
           "request": {
             "auth": { "type": "noauth" },
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"fullName\": \"Anes Benali\",\n  \"email\": \"anes.student@example.com\",\n  \"password\": \"StrongPass123!\",\n  \"role\": \"student\"\n}"
+              "raw": "{\n  \"fullName\": \"Anes Benali\",\n  \"email\": \"anes.benali@usthb.edu.dz\",\n  \"password\": \"StrongPass123!\",\n  \"role\": \"STUDENT\",\n  \"university\": \"USTHB\",\n  \"major\": \"Software Engineering\",\n  \"academicLevel\": \"MASTER_2\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/auth/register",
@@ -87,7 +83,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"anes.student@example.com\",\n  \"password\": \"StrongPass123!\"\n}"
+              "raw": "{\n  \"email\": \"anes.benali@usthb.edu.dz\",\n  \"password\": \"StrongPass123!\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/auth/login",
@@ -97,7 +93,7 @@
           }
         },
         {
-          "name": "Refresh Token",
+          "name": "Refresh Access Token",
           "request": {
             "auth": { "type": "noauth" },
             "method": "POST",
@@ -156,129 +152,288 @@
       ]
     },
     {
-      "name": "3. Users & Profiles",
+      "name": "3. Public Anonymized Catalogs (Privacy Shield)",
       "item": [
         {
-          "name": "Get User By ID",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/users/{{userId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "users", "{{userId}}"]
-            }
-          }
-        },
-        {
-          "name": "Update Current User Info",
-          "request": {
-            "method": "PATCH",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"fullName\": \"Anes Benali\",\n  \"phone\": \"+213555001122\",\n  \"bio\": \"Full-stack TypeScript and React student freelancer.\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/users/me",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "users", "me"]
-            }
-          }
-        },
-        {
-          "name": "Search Students",
+          "name": "Browse Anonymized Talent Catalog",
           "request": {
             "auth": { "type": "noauth" },
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/students?skill=typescript&page=1&limit=10",
+              "raw": "{{baseUrl}}/api/catalog/talent?skill=TypeScript&academicLevel=MASTER_2&page=1&limit=10",
               "host": ["{{baseUrl}}"],
-              "path": ["api", "students"],
+              "path": ["api", "catalog", "talent"],
               "query": [
-                { "key": "skill", "value": "typescript" },
+                { "key": "skill", "value": "TypeScript" },
+                { "key": "academicLevel", "value": "MASTER_2" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" }
+              ]
+            },
+            "description": "Returns AnonymizedStudentDTO records (anonymousCode, major, university, skills, rating) with zero PII."
+          }
+        },
+        {
+          "name": "Browse Anonymized Tasks Board",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/catalog/tasks?category=Web%20Development&page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "catalog", "tasks"],
+              "query": [
+                { "key": "category", "value": "Web Development" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" }
+              ]
+            },
+            "description": "Returns AnonymizedTaskDTO records (referenceCode, industry, companySize, requiredSkills, proposedBudget) without company identity."
+          }
+        },
+        {
+          "name": "Browse Approved Student Service Proposals",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/catalog/proposals?page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "catalog", "proposals"],
+              "query": [
                 { "key": "page", "value": "1" },
                 { "key": "limit", "value": "10" }
               ]
             }
           }
-        },
+        }
+      ]
+    },
+    {
+      "name": "4. Student Portal (STUDENT)",
+      "item": [
         {
-          "name": "Get Student Profile",
+          "name": "Get My Student Profile",
           "request": {
-            "auth": { "type": "noauth" },
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/students/{{studentId}}",
+              "raw": "{{baseUrl}}/api/student/profile",
               "host": ["{{baseUrl}}"],
-              "path": ["api", "students", "{{studentId}}"]
+              "path": ["api", "student", "profile"]
             }
           }
         },
         {
-          "name": "Update My Student Profile (Student)",
+          "name": "Update My Student Profile",
           "request": {
             "method": "PUT",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"university\": \"USTHB\",\n  \"major\": \"Computer Science\",\n  \"graduationYear\": 2027,\n  \"skills\": [\"TypeScript\", \"Node.js\", \"React\", \"PostgreSQL\"],\n  \"hourlyRate\": 25,\n  \"portfolioUrl\": \"https://portfolio.example.com\",\n  \"isAvailable\": true\n}"
+              "raw": "{\n  \"fullName\": \"Anes Benali\",\n  \"phone\": \"+213555001122\",\n  \"university\": \"USTHB\",\n  \"facultyOrSchool\": \"Faculty of Computer Science\",\n  \"major\": \"Software Engineering\",\n  \"academicLevel\": \"MASTER_2\",\n  \"graduationYear\": 2027,\n  \"bioSummary\": \"Full-stack TypeScript, Next.js, and Express engineer.\",\n  \"skills\": [\"TypeScript\", \"React\", \"Node.js\", \"PostgreSQL\"],\n  \"portfolioLinks\": [\n    { \"title\": \"GitHub\", \"url\": \"https://github.com/aness0x-byte\" }\n  ],\n  \"weeklyAvailability\": 15\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/api/students/me/profile",
+              "raw": "{{baseUrl}}/api/student/profile",
               "host": ["{{baseUrl}}"],
-              "path": ["api", "students", "me", "profile"]
+              "path": ["api", "student", "profile"]
             }
           }
         },
         {
-          "name": "Get Company Profile",
+          "name": "List My Service Proposals",
           "request": {
-            "auth": { "type": "noauth" },
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/companies/{{companyId}}",
+              "raw": "{{baseUrl}}/api/student/proposals?page=1&limit=10",
               "host": ["{{baseUrl}}"],
-              "path": ["api", "companies", "{{companyId}}"]
+              "path": ["api", "student", "proposals"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" }
+              ]
             }
           }
         },
         {
-          "name": "Update My Company Profile (Company)",
+          "name": "Create Service Proposal",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Build Responsive Next.js SaaS Landing Page\",\n  \"category\": \"Web Development\",\n  \"description\": \"Complete responsive landing page with Tailwind CSS and dynamic waitlist form.\",\n  \"deliverablesSummary\": \"Git repository, Vercel deployment, and Lighthouse optimization.\",\n  \"turnaroundDays\": 4,\n  \"proposedStudentFee\": 250\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/student/proposals",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "student", "proposals"]
+            }
+          }
+        },
+        {
+          "name": "Update Service Proposal",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"turnaroundDays\": 5,\n  \"proposedStudentFee\": 280\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/student/proposals/{{proposalId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "student", "proposals", "{{proposalId}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete Service Proposal",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/student/proposals/{{proposalId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "student", "proposals", "{{proposalId}}"]
+            }
+          }
+        },
+        {
+          "name": "Apply to Micro-Task (Pitch to Admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pitchStatement\": \"I built a similar analytics dashboard in Next.js + Recharts and can deliver within 5 days.\",\n  \"relevantPortfolioUrls\": [\"https://github.com/aness0x-byte/student-hub\"],\n  \"availabilityConfirmed\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/student/tasks/{{taskId}}/apply",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "student", "tasks", "{{taskId}}", "apply"]
+            }
+          }
+        },
+        {
+          "name": "List My Task Applications",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/student/applications?page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "student", "applications"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "List My Brokered Deals",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/student/deals",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "student", "deals"]
+            }
+          }
+        },
+        {
+          "name": "Get Deal Room Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/student/deals/{{dealId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "student", "deals", "{{dealId}}"]
+            }
+          }
+        },
+        {
+          "name": "Send Deal Room Message",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"messageContent\": \"API endpoints and TypeScript unit tests are ready for Admin review.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/student/deals/{{dealId}}/messages",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "student", "deals", "{{dealId}}", "messages"]
+            }
+          }
+        },
+        {
+          "name": "Submit Deal Deliverable",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deliverableUrl\": \"https://github.com/org/deliverable-pr\",\n  \"notes\": \"All acceptance criteria and tests verified.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/student/deals/{{dealId}}/deliverable",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "student", "deals", "{{dealId}}", "deliverable"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Company Portal (COMPANY)",
+      "item": [
+        {
+          "name": "Get My Company Profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/company/profile",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "company", "profile"]
+            }
+          }
+        },
+        {
+          "name": "Update My Company Profile",
           "request": {
             "method": "PUT",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"companyName\": \"TechBridge Solutions\",\n  \"industry\": \"Software & SaaS\",\n  \"website\": \"https://techbridge.example.com\",\n  \"description\": \"Building digital products with emerging university talent.\"\n}"
+              "raw": "{\n  \"companyName\": \"FinFlow Labs\",\n  \"contactPersonName\": \"Karim Mansouri\",\n  \"contactPersonTitle\": \"CTO\",\n  \"contactPhone\": \"+213550998877\",\n  \"corporateWebsite\": \"https://finflow.example.com\",\n  \"industry\": \"Fintech\",\n  \"companySize\": \"11-50\"\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/api/companies/me/profile",
+              "raw": "{{baseUrl}}/api/company/profile",
               "host": ["{{baseUrl}}"],
-              "path": ["api", "companies", "me", "profile"]
+              "path": ["api", "company", "profile"]
             }
           }
-        }
-      ]
-    },
-    {
-      "name": "4. Projects & Missions",
-      "item": [
+        },
         {
-          "name": "List Projects",
+          "name": "List My Task Requests",
           "request": {
-            "auth": { "type": "noauth" },
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/projects?status=open&page=1&limit=10",
+              "raw": "{{baseUrl}}/api/company/tasks?page=1&limit=10",
               "host": ["{{baseUrl}}"],
-              "path": ["api", "projects"],
+              "path": ["api", "company", "tasks"],
               "query": [
-                { "key": "status", "value": "open" },
                 { "key": "page", "value": "1" },
                 { "key": "limit", "value": "10" }
               ]
@@ -286,361 +441,164 @@
           }
         },
         {
-          "name": "Get Project Details",
-          "request": {
-            "auth": { "type": "noauth" },
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/projects/{{projectId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "projects", "{{projectId}}"]
-            }
-          }
-        },
-        {
-          "name": "Create Project (Company)",
+          "name": "Submit Task Request (Wizard)",
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Build Analytics Dashboard in React & Express\",\n  \"description\": \"Need a responsive dashboard with JWT auth and REST API integration.\",\n  \"category\": \"Web Development\",\n  \"requiredSkills\": [\"TypeScript\", \"React\", \"Express\"],\n  \"budgetMin\": 500,\n  \"budgetMax\": 1200,\n  \"deadline\": \"2027-02-01T00:00:00.000Z\"\n}"
+              "raw": "{\n  \"title\": \"Fintech CSV Importer & Validation API\",\n  \"category\": \"Backend & Data\",\n  \"problemStatement\": \"Need a clean TypeScript + Express endpoint to validate and normalize bank CSV exports.\",\n  \"deliverablesCriteria\": \"REST endpoint, Zod validation schema, and unit tests.\",\n  \"requiredSkills\": [\"TypeScript\", \"Node.js\", \"Express\", \"Zod\"],\n  \"targetAcademicLevel\": \"MASTER_1\",\n  \"estimatedDurationDays\": 7,\n  \"proposedBudget\": 450\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/api/projects",
+              "raw": "{{baseUrl}}/api/company/tasks",
               "host": ["{{baseUrl}}"],
-              "path": ["api", "projects"]
+              "path": ["api", "company", "tasks"]
             }
           }
         },
         {
-          "name": "Update Project (Company)",
+          "name": "Update Task Request",
           "request": {
             "method": "PATCH",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"budgetMax\": 1500,\n  \"description\": \"Updated scope including unit tests and API docs.\"\n}"
+              "raw": "{\n  \"proposedBudget\": 500,\n  \"estimatedDurationDays\": 10\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/api/projects/{{projectId}}",
+              "raw": "{{baseUrl}}/api/company/tasks/{{taskId}}",
               "host": ["{{baseUrl}}"],
-              "path": ["api", "projects", "{{projectId}}"]
+              "path": ["api", "company", "tasks", "{{taskId}}"]
             }
           }
         },
         {
-          "name": "Update Project Status (Company / Admin)",
-          "request": {
-            "method": "PATCH",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"status\": \"in_progress\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/projects/{{projectId}}/status",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "projects", "{{projectId}}", "status"]
-            }
-          }
-        },
-        {
-          "name": "Delete Project (Company / Admin)",
+          "name": "Cancel Task Request",
           "request": {
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/projects/{{projectId}}",
+              "raw": "{{baseUrl}}/api/company/tasks/{{taskId}}",
               "host": ["{{baseUrl}}"],
-              "path": ["api", "projects", "{{projectId}}"]
+              "path": ["api", "company", "tasks", "{{taskId}}"]
+            }
+          }
+        },
+        {
+          "name": "Request Match with Anonymized Student",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentAnonymousCode\": \"STU-9402\",\n  \"taskRequestId\": \"{{taskId}}\",\n  \"notes\": \"Strong match on TypeScript and PostgreSQL requirements.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/company/match-requests",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "company", "match-requests"]
+            }
+          }
+        },
+        {
+          "name": "List My Brokered Deals",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/company/deals",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "company", "deals"]
+            }
+          }
+        },
+        {
+          "name": "Get Company Deal Room Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/company/deals/{{dealId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "company", "deals", "{{dealId}}"]
+            }
+          }
+        },
+        {
+          "name": "Send Company Deal Room Message",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"messageContent\": \"Approved the API schema; please proceed with milestone 2.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/company/deals/{{dealId}}/messages",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "company", "deals", "{{dealId}}", "messages"]
             }
           }
         }
       ]
     },
     {
-      "name": "5. Proposals",
+      "name": "6. Super-Admin CRM & Moderation (SUPER_ADMIN)",
       "item": [
         {
-          "name": "Submit Proposal (Student)",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"coverLetter\": \"I have built similar React + Express dashboards and can deliver in 3 weeks.\",\n  \"bidAmount\": 950,\n  \"estimatedDays\": 21\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/projects/{{projectId}}/proposals",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "projects", "{{projectId}}", "proposals"]
-            }
-          }
-        },
-        {
-          "name": "List Proposals For Project (Company / Admin)",
+          "name": "Admin Executive Overview",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/projects/{{projectId}}/proposals",
+              "raw": "{{baseUrl}}/api/admin/overview",
               "host": ["{{baseUrl}}"],
-              "path": ["api", "projects", "{{projectId}}", "proposals"]
+              "path": ["api", "admin", "overview"]
             }
           }
         },
         {
-          "name": "List My Proposals (Student)",
+          "name": "List Students CRM (Unmasked)",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/proposals/me?page=1&limit=10",
+              "raw": "{{baseUrl}}/api/admin/students?verificationStatus=PENDING_REVIEW&page=1&limit=20",
               "host": ["{{baseUrl}}"],
-              "path": ["api", "proposals", "me"],
+              "path": ["api", "admin", "students"],
               "query": [
+                { "key": "verificationStatus", "value": "PENDING_REVIEW" },
                 { "key": "page", "value": "1" },
-                { "key": "limit", "value": "10" }
+                { "key": "limit", "value": "20" }
               ]
             }
           }
         },
         {
-          "name": "Update Pending Proposal (Student)",
+          "name": "Vet & Rate Student Profile",
           "request": {
             "method": "PATCH",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"bidAmount\": 900,\n  \"estimatedDays\": 18\n}"
+              "raw": "{\n  \"verificationStatus\": \"VERIFIED\",\n  \"internalAdminRating\": 4.9,\n  \"adminNotes\": \"University card verified; strong Express + TypeScript portfolio.\"\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/api/proposals/{{proposalId}}",
+              "raw": "{{baseUrl}}/api/admin/students/{{studentId}}/vet",
               "host": ["{{baseUrl}}"],
-              "path": ["api", "proposals", "{{proposalId}}"]
+              "path": ["api", "admin", "students", "{{studentId}}", "vet"]
             }
           }
         },
         {
-          "name": "Accept or Reject Proposal (Company)",
-          "request": {
-            "method": "PATCH",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"status\": \"accepted\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/proposals/{{proposalId}}/status",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "proposals", "{{proposalId}}", "status"]
-            }
-          }
-        },
-        {
-          "name": "Withdraw Proposal (Student)",
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/proposals/{{proposalId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "proposals", "{{proposalId}}"]
-            }
-          }
-        }
-      ]
-    },
-    {
-      "name": "6. Contracts & Milestones",
-      "item": [
-        {
-          "name": "List Contracts",
+          "name": "List Companies CRM (Unmasked)",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/contracts?status=active&page=1&limit=10",
+              "raw": "{{baseUrl}}/api/admin/companies?page=1&limit=20",
               "host": ["{{baseUrl}}"],
-              "path": ["api", "contracts"],
-              "query": [
-                { "key": "status", "value": "active" },
-                { "key": "page", "value": "1" },
-                { "key": "limit", "value": "10" }
-              ]
-            }
-          }
-        },
-        {
-          "name": "Get Contract Details",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/contracts/{{contractId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "contracts", "{{contractId}}"]
-            }
-          }
-        },
-        {
-          "name": "Add Milestone (Company)",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"API & Authentication Setup\",\n  \"description\": \"Deliver Express server, middlewares, and JWT auth endpoints.\",\n  \"amount\": 400,\n  \"dueDate\": \"2027-01-15T00:00:00.000Z\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/contracts/{{contractId}}/milestones",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "contracts", "{{contractId}}", "milestones"]
-            }
-          }
-        },
-        {
-          "name": "Update Milestone Status (Student / Company)",
-          "request": {
-            "method": "PATCH",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"status\": \"submitted\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/milestones/{{milestoneId}}/status",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "milestones", "{{milestoneId}}", "status"]
-            }
-          }
-        },
-        {
-          "name": "Complete Contract (Company / Admin)",
-          "request": {
-            "method": "PATCH",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/contracts/{{contractId}}/complete",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "contracts", "{{contractId}}", "complete"]
-            }
-          }
-        }
-      ]
-    },
-    {
-      "name": "7. Messaging",
-      "item": [
-        {
-          "name": "List Conversations",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/conversations",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "conversations"]
-            }
-          }
-        },
-        {
-          "name": "Create or Fetch Conversation",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"participantId\": \"{{companyId}}\",\n  \"projectId\": \"{{projectId}}\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/conversations",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "conversations"]
-            }
-          }
-        },
-        {
-          "name": "List Conversation Messages",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/conversations/{{conversationId}}/messages?page=1&limit=30",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "conversations", "{{conversationId}}", "messages"],
-              "query": [
-                { "key": "page", "value": "1" },
-                { "key": "limit", "value": "30" }
-              ]
-            }
-          }
-        },
-        {
-          "name": "Send Message",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"content\": \"Hello! I just submitted the first milestone for review.\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/conversations/{{conversationId}}/messages",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "conversations", "{{conversationId}}", "messages"]
-            }
-          }
-        }
-      ]
-    },
-    {
-      "name": "8. Reviews & Notifications",
-      "item": [
-        {
-          "name": "Create Review",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"contractId\": \"{{contractId}}\",\n  \"targetUserId\": \"{{studentId}}\",\n  \"rating\": 5,\n  \"comment\": \"Clean TypeScript architecture and timely delivery.\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/reviews",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "reviews"]
-            }
-          }
-        },
-        {
-          "name": "List User Reviews",
-          "request": {
-            "auth": { "type": "noauth" },
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/users/{{userId}}/reviews?page=1&limit=10",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "users", "{{userId}}", "reviews"],
-              "query": [
-                { "key": "page", "value": "1" },
-                { "key": "limit", "value": "10" }
-              ]
-            }
-          }
-        },
-        {
-          "name": "List Notifications",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/notifications?page=1&limit=20",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "notifications"],
+              "path": ["api", "admin", "companies"],
               "query": [
                 { "key": "page", "value": "1" },
                 { "key": "limit", "value": "20" }
@@ -649,57 +607,222 @@
           }
         },
         {
-          "name": "Mark Notification Read",
+          "name": "Verify Company Account",
           "request": {
             "method": "PATCH",
-            "header": [],
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"verificationStatus\": \"VERIFIED\",\n  \"reliabilityScore\": 4.8,\n  \"adminNotes\": \"Verified corporate registration.\"\n}"
+            },
             "url": {
-              "raw": "{{baseUrl}}/api/notifications/{{notificationId}}/read",
+              "raw": "{{baseUrl}}/api/admin/companies/{{companyId}}/verify",
               "host": ["{{baseUrl}}"],
-              "path": ["api", "notifications", "{{notificationId}}", "read"]
+              "path": ["api", "admin", "companies", "{{companyId}}", "verify"]
             }
           }
         },
         {
-          "name": "Mark All Notifications Read",
+          "name": "List All Task Requests",
           "request": {
-            "method": "PATCH",
+            "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/notifications/read-all",
+              "raw": "{{baseUrl}}/api/admin/tasks?status=PENDING_REVIEW&page=1&limit=20",
               "host": ["{{baseUrl}}"],
-              "path": ["api", "notifications", "read-all"]
+              "path": ["api", "admin", "tasks"],
+              "query": [
+                { "key": "status", "value": "PENDING_REVIEW" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Moderate & Anonymize Company Task",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"APPROVED_ACTIVE\",\n  \"isPubliclyVisible\": true,\n  \"proposedBudget\": 500,\n  \"adminCuratedNotes\": \"Scoped and approved for student catalog.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/tasks/{{taskId}}/moderate",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "tasks", "{{taskId}}", "moderate"]
+            }
+          }
+        },
+        {
+          "name": "List Student Service Proposals Queue",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/proposals?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "proposals"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Moderate Student Service Proposal",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"approvalStatus\": \"APPROVED_LIVE\",\n  \"isLiveInCatalog\": true,\n  \"adminFeedback\": \"Clear deliverables and fair turnaround.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/proposals/{{proposalId}}/moderate",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "proposals", "{{proposalId}}", "moderate"]
+            }
+          }
+        },
+        {
+          "name": "List Student Applications Queue",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/applications?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "applications"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Review & Score Student Application",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"SHORTLISTED\",\n  \"adminReviewScore\": 9,\n  \"adminNotes\": \"Top candidate for fintech CSV pipeline task.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/applications/{{applicationId}}/review",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "applications", "{{applicationId}}", "review"]
             }
           }
         }
       ]
     },
     {
-      "name": "9. Administration (Admin)",
+      "name": "7. Smart Matching, Kanban Deals & Ledger (SUPER_ADMIN)",
       "item": [
         {
-          "name": "Get Platform Stats (Admin)",
+          "name": "Smart Matching Assistant (Top 5 Students)",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/admin/stats",
+              "raw": "{{baseUrl}}/api/admin/tasks/{{taskId}}/smart-matches",
               "host": ["{{baseUrl}}"],
-              "path": ["api", "admin", "stats"]
+              "path": ["api", "admin", "tasks", "{{taskId}}", "smart-matches"]
             }
           }
         },
         {
-          "name": "List All Users (Admin)",
+          "name": "List Kanban Pipeline Deals",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/admin/users?role=student&page=1&limit=20",
+              "raw": "{{baseUrl}}/api/admin/deals?page=1&limit=50",
               "host": ["{{baseUrl}}"],
-              "path": ["api", "admin", "users"],
+              "path": ["api", "admin", "deals"],
               "query": [
-                { "key": "role", "value": "student" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "50" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Matchmaking Deal",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"taskRequestId\": \"{{taskId}}\",\n  \"studentProfileId\": \"{{studentId}}\",\n  \"agreedClientBudget\": 500,\n  \"agreedStudentPayout\": 400,\n  \"agreedDeadlineDate\": \"2027-01-20T00:00:00.000Z\",\n  \"adminSummaryNotes\": \"20% platform brokerage commission ($100).\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/deals",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "deals"]
+            }
+          }
+        },
+        {
+          "name": "Update Deal Kanban Status",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"MATCHED_CONNECTED\",\n  \"adminSummaryNotes\": \"Kickoff introduction sent to both parties.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/deals/{{dealId}}/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "deals", "{{dealId}}", "status"]
+            }
+          }
+        },
+        {
+          "name": "Get Full Deal Room Logs (Including Internal Notes)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/deals/{{dealId}}/logs",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "deals", "{{dealId}}", "logs"]
+            }
+          }
+        },
+        {
+          "name": "Post Admin Facilitation Log / Internal Note",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"messageContent\": \"Invoice INV-2026-881 sent to company finance contact.\",\n  \"isInternalNote\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/deals/{{dealId}}/logs",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "deals", "{{dealId}}", "logs"]
+            }
+          }
+        },
+        {
+          "name": "List Commission & Settlement Ledger",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/ledger?status=INVOICED&page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "ledger"],
+              "query": [
+                { "key": "status", "value": "INVOICED" },
                 { "key": "page", "value": "1" },
                 { "key": "limit", "value": "20" }
               ]
@@ -707,66 +830,18 @@
           }
         },
         {
-          "name": "Verify User Account (Admin)",
+          "name": "Update Commission Ledger Entry",
           "request": {
             "method": "PATCH",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"verified\": true,\n  \"note\": \"Student university ID verified.\"\n}"
+              "raw": "{\n  \"status\": \"CLIENT_PAID\",\n  \"invoiceReferenceNumber\": \"INV-2026-881\",\n  \"paymentReceivedDate\": \"2026-12-15T10:00:00.000Z\",\n  \"settlementNotes\": \"Wire transfer confirmed by finance.\"\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/api/admin/users/{{userId}}/verify",
+              "raw": "{{baseUrl}}/api/admin/ledger/{{dealId}}",
               "host": ["{{baseUrl}}"],
-              "path": ["api", "admin", "users", "{{userId}}", "verify"]
-            }
-          }
-        },
-        {
-          "name": "Update User Account Status (Admin)",
-          "request": {
-            "method": "PATCH",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"status\": \"suspended\",\n  \"reason\": \"Violation of platform terms.\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/admin/users/{{userId}}/status",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "admin", "users", "{{userId}}", "status"]
-            }
-          }
-        },
-        {
-          "name": "List Moderation Reports (Admin)",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/admin/reports?page=1&limit=20",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "admin", "reports"],
-              "query": [
-                { "key": "page", "value": "1" },
-                { "key": "limit", "value": "20" }
-              ]
-            }
-          }
-        },
-        {
-          "name": "Resolve Moderation Report (Admin)",
-          "request": {
-            "method": "PATCH",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"status\": \"resolved\",\n  \"resolution\": \"Reviewed and closed.\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/admin/reports/{{reportId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "admin", "reports", "{{reportId}}"]
+              "path": ["api", "admin", "ledger", "{{dealId}}"]
             }
           }
         }

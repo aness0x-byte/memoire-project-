@@ -33,14 +33,14 @@ function buildTestApp() {
     sendSuccess(res, { user: req.user }, 'Authenticated');
   });
 
-  testApp.get('/admin-only', authenticate, authorize('admin'), (req, res) => {
+  testApp.get('/admin-only', authenticate, authorize('SUPER_ADMIN'), (req, res) => {
     sendSuccess(res, { role: req.user?.role }, 'Admin access granted');
   });
 
   testApp.get(
     '/company-or-admin',
     authenticate,
-    authorize('company', 'admin'),
+    authorize('COMPANY', 'SUPER_ADMIN'),
     (req, res) => {
       sendSuccess(res, { role: req.user?.role }, 'Access granted');
     }
@@ -91,7 +91,7 @@ describe('Middlewares, Auth, Validation, and Error Handler', () => {
     expect(invalidRes.body.message).toBe('Invalid authentication token');
 
     const expiredToken = jwt.sign(
-      { id: 'u1', email: 'a@b.com', role: 'student' },
+      { id: 'u1', email: 'a@b.com', role: 'STUDENT' },
       env.JWT_SECRET,
       { expiresIn: -10 }
     );
@@ -107,12 +107,12 @@ describe('Middlewares, Auth, Validation, and Error Handler', () => {
     const studentToken = signAccessToken({
       id: 'stu_1',
       email: 'student@memoire.dz',
-      role: 'student',
+      role: 'STUDENT',
     });
     const adminToken = signAccessToken({
       id: 'adm_1',
       email: 'admin@memoire.dz',
-      role: 'admin',
+      role: 'SUPER_ADMIN',
     });
 
     const meRes = await request(testApp)
@@ -126,7 +126,7 @@ describe('Middlewares, Auth, Validation, and Error Handler', () => {
         user: {
           id: 'stu_1',
           email: 'student@memoire.dz',
-          role: 'student',
+          role: 'STUDENT',
         },
       },
       message: 'Authenticated',
@@ -148,7 +148,7 @@ describe('Middlewares, Auth, Validation, and Error Handler', () => {
       .set('Authorization', `Bearer ${adminToken}`);
 
     expect(adminRes.status).toBe(200);
-    expect(adminRes.body.data).toEqual({ role: 'admin' });
+    expect(adminRes.body.data).toEqual({ role: 'SUPER_ADMIN' });
 
     const multiRoleRes = await request(testApp)
       .get('/company-or-admin')
