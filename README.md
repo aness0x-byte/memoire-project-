@@ -22,6 +22,19 @@ memoire-project-/
 - **P2** — Backend (`backend/`)
 - **P3** — Database (`database/`)
 
+## Backend Quick Start (`backend/`)
+
+```bash
+cd backend
+cp .env.example .env
+npm install
+npm run dev
+```
+
+- Health Check: `GET http://localhost:5000/api/health`
+- API Endpoints Specification: [docs/api-endpoints.md](./docs/api-endpoints.md)
+- Postman Collection: [docs/postman_collection.json](./docs/postman_collection.json)
+
 ## Git & GitHub Workflow Rules
 
 - **No direct pushes to `main`** — `main` is protected.
