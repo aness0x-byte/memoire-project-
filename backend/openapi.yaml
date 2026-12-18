@@ -1,0 +1,1072 @@
+openapi: 3.1.0
+info:
+  title: Memoire Project API
+  version: 1.0.0
+  description: Initial REST contract for the Memoire student-company marketplace.
+servers:
+  - url: http://localhost:3000/api/v1
+    description: Local Node.js API
+tags:
+  - name: Health
+  - name: Authentication
+  - name: Users
+  - name: Tasks
+  - name: Applications
+  - name: Contracts
+  - name: Administration
+paths:
+  /health:
+    get:
+      tags: [Health]
+      operationId: getHealth
+      summary: Check whether the API is available
+      responses:
+        "200":
+          description: API is available
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    type: string
+                    const: ok
+
+  /auth/register:
+    post:
+      tags: [Authentication]
+      operationId: register
+      summary: Create a student or company account
+      description: Admin accounts are created through an administrative process, not public registration.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+      responses:
+        "201":
+          description: Account created; verification may still be required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          description: An account already exists for this email
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /auth/login:
+    post:
+      tags: [Authentication]
+      operationId: login
+      summary: Sign in to an account
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Signed in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /users/me:
+    get:
+      tags: [Users]
+      operationId: getCurrentUser
+      summary: Get the signed-in user's account
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Current account
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /users/me/policy-acceptance:
+    post:
+      tags: [Users]
+      operationId: acceptPlatformPolicy
+      summary: Record acceptance of the current platform policy
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [policyVersion]
+              properties:
+                policyVersion:
+                  type: string
+                  description: Version identifier displayed to the user.
+      responses:
+        "204":
+          description: Policy acceptance recorded
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /users/me/student-profile:
+    put:
+      tags: [Users]
+      operationId: updateStudentProfile
+      summary: Create or update the signed-in student's profile and portfolio
+      description: Only student accounts may use this operation.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudentProfileInput"
+      responses:
+        "200":
+          description: Profile saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudentProfile"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  /students:
+    get:
+      tags: [Users]
+      operationId: browseStudents
+      summary: Browse student talent profiles
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: skill
+          in: query
+          description: Filter by a skill name.
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        "200":
+          description: Matching student profiles
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudentProfilePage"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  /tasks:
+    get:
+      tags: [Tasks]
+      operationId: listTasks
+      summary: Browse open tasks
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: "#/components/schemas/TaskStatus"
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        "200":
+          description: Tasks visible to the current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaskPage"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      tags: [Tasks]
+      operationId: createTask
+      summary: Post a task request
+      description: Only company accounts may post tasks.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskInput"
+      responses:
+        "201":
+          description: Task posted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  /tasks/{taskId}:
+    parameters:
+      - $ref: "#/components/parameters/TaskId"
+    get:
+      tags: [Tasks]
+      operationId: getTask
+      summary: Get task details
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Task details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /tasks/{taskId}/matches:
+    parameters:
+      - $ref: "#/components/parameters/TaskId"
+    get:
+      tags: [Tasks]
+      operationId: suggestTaskMatches
+      summary: Suggest student profiles matching a task
+      description: Only the company that owns the task may access its suggested matches.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Suggested profiles; ordering indicates relevance, not guaranteed suitability
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StudentProfile"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /tasks/{taskId}/applications:
+    parameters:
+      - $ref: "#/components/parameters/TaskId"
+    get:
+      tags: [Applications]
+      operationId: listTaskApplications
+      summary: List applications for a task
+      description: Only the company that owns the task may list its applications.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Applications for the task
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Application"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    post:
+      tags: [Applications]
+      operationId: applyForTask
+      summary: Apply for a task
+      description: Only student accounts may apply; include a portfolio reference where relevant.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                message:
+                  type: string
+                  maxLength: 3000
+                portfolioUrl:
+                  type: string
+                  format: uri
+      responses:
+        "201":
+          description: Application submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Application"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          description: The student has already applied or the task is not accepting applications
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /applications/{applicationId}/select:
+    parameters:
+      - name: applicationId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      tags: [Applications]
+      operationId: selectApplicant
+      summary: Select an applicant and start the contract workflow
+      description: Only the company that owns the related task may select an applicant.
+      security:
+        - bearerAuth: []
+      responses:
+        "201":
+          description: Applicant selected and contract created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Contract"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: The application or task is no longer eligible for selection
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /contracts/{contractId}:
+    parameters:
+      - name: contractId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      tags: [Contracts]
+      operationId: getContract
+      summary: Get contract and task progress
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Contract visible to one of its participants
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Contract"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /contracts/{contractId}/acceptance:
+    parameters:
+      - name: contractId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      tags: [Contracts]
+      operationId: acceptContract
+      summary: Accept the contract terms
+      description: A student or company that is a party to the contract may record their acceptance.
+      security:
+        - bearerAuth: []
+      responses:
+        "204":
+          description: Acceptance recorded
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: Contract is no longer awaiting acceptance
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /contracts/{contractId}/submissions:
+    parameters:
+      - name: contractId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      tags: [Contracts]
+      operationId: submitWork
+      summary: Submit work for a contract
+      description: Only the student assigned to the contract may submit work.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [description]
+              properties:
+                description:
+                  type: string
+                  minLength: 1
+                  maxLength: 5000
+                resultUrl:
+                  type: string
+                  format: uri
+      responses:
+        "201":
+          description: Submission recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Submission"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          description: Contract is not in a state that accepts submissions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /submissions/{submissionId}/review:
+    parameters:
+      - name: submissionId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      tags: [Contracts]
+      operationId: reviewSubmission
+      summary: Accept submitted work or request changes
+      description: Only the company that owns the related task may review a submission.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decision]
+              properties:
+                decision:
+                  type: string
+                  enum: [accepted, changes_requested, rejected]
+                explanation:
+                  type: string
+                  maxLength: 3000
+      responses:
+        "200":
+          description: Review recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Submission"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: Submission has already been reviewed or cannot be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /contracts/{contractId}/feedback:
+    parameters:
+      - name: contractId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      tags: [Contracts]
+      operationId: postContractFeedback
+      summary: Post feedback after contract completion
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [rating, comment]
+              properties:
+                rating:
+                  type: integer
+                  minimum: 1
+                  maximum: 5
+                comment:
+                  type: string
+                  minLength: 1
+                  maxLength: 3000
+      responses:
+        "201":
+          description: Feedback recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Feedback"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          description: Feedback is not allowed in the current contract state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /contracts/{contractId}/experience-letter:
+    parameters:
+      - name: contractId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      tags: [Contracts]
+      operationId: issueExperienceLetter
+      summary: Issue an experience letter for completed work
+      description: Only the company that owns the completed contract may issue the letter.
+      security:
+        - bearerAuth: []
+      responses:
+        "201":
+          description: Experience letter issued
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExperienceLetter"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          description: Contract is not complete or a letter has already been issued
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /admin/accounts:
+    get:
+      tags: [Administration]
+      operationId: listAccountsForVerification
+      summary: List accounts awaiting verification
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Accounts requiring administrative review
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  /admin/accounts/{userId}/verification:
+    parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      tags: [Administration]
+      operationId: reviewAccountVerification
+      summary: Approve or refuse an account verification
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decision]
+              properties:
+                decision:
+                  type: string
+                  enum: [approved, refused]
+                explanation:
+                  type: string
+                  maxLength: 3000
+      responses:
+        "200":
+          description: Verification decision recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /admin/commission:
+    get:
+      tags: [Administration]
+      operationId: getCommissionPolicy
+      summary: Get the current platform commission policy
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Current commission policy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommissionPolicy"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    put:
+      tags: [Administration]
+      operationId: updateCommissionPolicy
+      summary: Update the platform commission policy
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ratePercent]
+              properties:
+                ratePercent:
+                  type: number
+                  minimum: 0
+                  maximum: 100
+      responses:
+        "200":
+          description: Commission policy updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommissionPolicy"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    TaskId:
+      name: taskId
+      in: path
+      required: true
+      schema:
+        type: string
+  responses:
+    BadRequest:
+      description: Invalid request data
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Unauthorized:
+      description: Authentication is required or the token is invalid
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Forbidden:
+      description: The signed-in user does not have permission for this operation
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    NotFound:
+      description: Requested resource was not found
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+  schemas:
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        details:
+          type: array
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+              message:
+                type: string
+    RegisterRequest:
+      type: object
+      required: [name, email, password, role]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+          writeOnly: true
+        role:
+          type: string
+          enum: [student, company]
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          writeOnly: true
+    AuthResponse:
+      type: object
+      required: [accessToken, tokenType, user]
+      properties:
+        accessToken:
+          type: string
+        tokenType:
+          type: string
+          const: Bearer
+        user:
+          $ref: "#/components/schemas/User"
+    User:
+      type: object
+      required: [id, name, email, role, verificationStatus, createdAt]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+          enum: [student, company, admin]
+        verificationStatus:
+          type: string
+          enum: [pending, approved, refused, not_required]
+        createdAt:
+          type: string
+          format: date-time
+    StudentProfileInput:
+      type: object
+      required: [headline, skills]
+      properties:
+        headline:
+          type: string
+          maxLength: 200
+        bio:
+          type: string
+          maxLength: 3000
+        skills:
+          type: array
+          items:
+            type: string
+        portfolioUrls:
+          type: array
+          items:
+            type: string
+            format: uri
+    StudentProfile:
+      allOf:
+        - $ref: "#/components/schemas/StudentProfileInput"
+        - type: object
+          required: [userId]
+          properties:
+            userId:
+              type: string
+    StudentProfilePage:
+      type: object
+      required: [items, page, pageSize, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/StudentProfile"
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        total:
+          type: integer
+    TaskInput:
+      type: object
+      required: [title, description, skills, budget]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        description:
+          type: string
+          minLength: 1
+          maxLength: 5000
+        skills:
+          type: array
+          minItems: 1
+          items:
+            type: string
+        budget:
+          type: number
+          minimum: 0
+        deadline:
+          type: string
+          format: date
+    Task:
+      allOf:
+        - $ref: "#/components/schemas/TaskInput"
+        - type: object
+          required: [id, companyId, status, createdAt]
+          properties:
+            id:
+              type: string
+            companyId:
+              type: string
+            status:
+              $ref: "#/components/schemas/TaskStatus"
+            createdAt:
+              type: string
+              format: date-time
+    TaskStatus:
+      type: string
+      enum: [open, assigned, in_progress, submitted, completed, cancelled]
+    TaskPage:
+      type: object
+      required: [items, page, pageSize, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Task"
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        total:
+          type: integer
+    Application:
+      type: object
+      required: [id, taskId, studentId, status, createdAt]
+      properties:
+        id:
+          type: string
+        taskId:
+          type: string
+        studentId:
+          type: string
+        message:
+          type: string
+        portfolioUrl:
+          type: string
+          format: uri
+        status:
+          type: string
+          enum: [pending, selected, declined, withdrawn]
+        createdAt:
+          type: string
+          format: date-time
+    Contract:
+      type: object
+      required: [id, taskId, companyId, studentId, status, createdAt]
+      properties:
+        id:
+          type: string
+        taskId:
+          type: string
+        companyId:
+          type: string
+        studentId:
+          type: string
+        status:
+          type: string
+          enum: [awaiting_acceptance, active, under_review, changes_requested, completed, cancelled]
+        createdAt:
+          type: string
+          format: date-time
+    Submission:
+      type: object
+      required: [id, contractId, description, status, submittedAt]
+      properties:
+        id:
+          type: string
+        contractId:
+          type: string
+        description:
+          type: string
+        resultUrl:
+          type: string
+          format: uri
+        status:
+          type: string
+          enum: [submitted, accepted, changes_requested, rejected]
+        explanation:
+          type: string
+        submittedAt:
+          type: string
+          format: date-time
+    Feedback:
+      type: object
+      required: [id, contractId, authorId, rating, comment, createdAt]
+      properties:
+        id:
+          type: string
+        contractId:
+          type: string
+        authorId:
+          type: string
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        comment:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    ExperienceLetter:
+      type: object
+      required: [id, contractId, studentId, issuedAt]
+      properties:
+        id:
+          type: string
+        contractId:
+          type: string
+        studentId:
+          type: string
+        documentUrl:
+          type: string
+          format: uri
+        issuedAt:
+          type: string
+          format: date-time
+    CommissionPolicy:
+      type: object
+      required: [ratePercent, updatedAt]
+      properties:
+        ratePercent:
+          type: number
+          minimum: 0
+          maximum: 100
+        updatedAt:
+          type: string
+          format: date-time
